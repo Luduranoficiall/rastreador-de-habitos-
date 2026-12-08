@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rastreador de Hábitos · Luduranoficiall</title>
+<meta name="description" content="Rastreador de Hábitos Luduran: crie hábitos, marque cada dia, acompanhe sequências e veja sua constância na semana e no mês.">
+<style>
+  :root{
+    --preto:#0a0a0a; --preto-2:#121212; --preto-3:#1b1b1b;
+    --dourado:#d4af37; --dourado-claro:#e8c96a; --dourado-escuro:#9a7b24;
+    --texto:#f2ead2; --texto-suave:#b8b09a; --borda:#2c2617;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--preto);color:var(--texto);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
+  .faixa{height:4px;background:linear-gradient(90deg,var(--dourado-escuro),var(--dourado),var(--dourado-claro),var(--dourado))}
+  .topo{max-width:1020px;margin:0 auto;padding:28px 18px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .marca{font-size:.72rem;letter-spacing:.4em;text-transform:uppercase;color:var(--dourado)}
+  h1{font-size:1.9rem;color:#fff;margin-top:6px}
+  h1 span{color:var(--dourado)}
+  .voltar{color:var(--texto-suave);text-decoration:none;font-size:.88rem;border:1px solid var(--borda);padding:8px 14px;border-radius:10px}
+  .voltar:hover{color:var(--dourado);border-color:var(--dourado)}
+  main{max-width:1020px;margin:0 auto;padding:18px}
+  .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+  .cartao{background:var(--preto-2);border:1px solid var(--borda);border-radius:14px;padding:18px}
+  .cartao .rotulo{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave)}
+  .cartao .valor{font-size:1.5rem;font-weight:700;margin-top:6px;color:var(--dourado)}
+  .cartao .valor.branco{color:#fff}
+  .painel{background:var(--preto-2);border:1px solid var(--borda);border-radius:14px;padding:20px;margin-bottom:20px}
+  .painel h2{font-size:1.05rem;color:#fff;margin-bottom:14px}
+  form .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  label{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);display:block;margin-bottom:5px}
+  input{background:var(--preto-3);border:1px solid var(--borda);border-radius:10px;color:var(--texto);padding:11px 12px;font-size:.95rem;color-scheme:dark}
+  input:focus{outline:none;border-color:var(--dourado)}
+  .cores{display:flex;gap:8px;padding-bottom:2px}
+  .cor{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+  .cor.selecionada{border-color:#fff;transform:scale(1.12)}
+  .btn-principal{background:var(--dourado);color:#141414;border:none;border-radius:10px;padding:12px 20px;font-size:.95rem;font-weight:700;cursor:pointer}
+  .btn-principal:hover{background:var(--dourado-claro)}
+  .btn-imprimir{background:transparent;color:var(--dourado);border:1px solid var(--dourado);border-radius:10px;padding:11px 18px;font-size:.9rem;font-weight:600;cursor:pointer}
+  .acoes-topo{display:flex;gap:10px;justify-content:flex-end;margin-bottom:16px}
+  .abas{display:flex;gap:8px;margin-bottom:16px}
+  .abas button{padding:10px 18px;border-radius:10px;border:1px solid var(--borda);background:var(--preto-3);color:var(--texto-suave);cursor:pointer;font-weight:600;font-size:.92rem}
+  .abas button.ativa{background:var(--dourado);border-color:var(--dourado);color:#141414}
+  .periodo-nav{display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:16px}
+  .periodo-nav button{background:var(--preto-3);border:1px solid var(--borda);color:var(--dourado);width:38px;height:38px;border-radius:10px;font-size:1.1rem;cursor:pointer}
+  .periodo-nav button:hover{border-color:var(--dourado)}
+  .periodo-nome{font-size:1.05rem;font-weight:700;color:#fff;min-width:230px;text-align:center;text-transform:capitalize}
+  .semana-wrap{overflow-x:auto}
+  table.semana{width:100%;border-collapse:separate;border-spacing:6px;min-width:560px}
+  table.semana th{font-size:.78rem;color:var(--texto-suave);text-transform:uppercase;letter-spacing:.08em;padding:4px;text-align:center}
+  table.semana th.hoje{color:var(--dourado)}
+  table.semana td{text-align:center}
+  td.nome-habito{text-align:left !important;font-weight:600;color:#fff;min-width:150px}
+  td.nome-habito .bolinha{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:middle}
+  .dia-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--borda);background:var(--preto-3);color:var(--texto-suave);cursor:pointer;font-size:1rem}
+  .dia-btn.feito{color:#141414;font-weight:800;border-color:transparent}
+  .dia-btn.futuro{opacity:.35;cursor:not-allowed}
+  .dia-btn.hoje{box-shadow:0 0 0 2px var(--dourado) inset}
+  .excluir{background:none;border:none;color:var(--texto-suave);cursor:pointer;font-size:.95rem;padding:2px 6px}
+  .excluir:hover{color:#c1666b}
+  .mes-grade{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .mes-cab{font-size:.74rem;color:var(--texto-suave);text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:4px 0}
+  .mes-dia{background:var(--preto-3);border:1px solid var(--borda);border-radius:10px;min-height:64px;padding:7px;font-size:.8rem}
+  .mes-dia .dnum{font-weight:700;color:#fff}
+  .mes-dia .dcont{color:var(--texto-suave);font-size:.74rem;margin-top:3px}
+  .mes-dia.hoje{box-shadow:0 0 0 2px var(--dourado) inset}
+  .mes-dia.fora{opacity:.3}
+  .stats-habito{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 4px;border-bottom:1px solid #211d12;font-size:.92rem}
+  .stats-habito:last-child{border-bottom:none}
+  .stats-habito .nome{font-weight:600;color:#fff}
+  .stats-habito .nums{color:var(--texto-suave)}
+  .stats-habito .nums strong{color:var(--dourado)}
+  .vazio{color:var(--texto-suave);text-align:center;padding:22px 0;font-size:.92rem}
+  footer{text-align:center;color:var(--texto-suave);font-size:.82rem;padding:10px 16px 34px}
+  footer strong{color:var(--dourado)}
+  @media (max-width:640px){h1{font-size:1.5rem}.mes-dia{min-height:52px}}
+  @media print{
+    body{background:#fff;color:#111}
+    .faixa,.voltar,.acoes-topo,#painel-form,.abas,.periodo-nav button,.excluir{display:none !important}
+    .painel,.cartao{border:1px solid #ccc;background:#fff}
+    .cartao .valor,.painel h2,h1,.periodo-nome{color:#111 !important}
+    .mes-dia,.dia-btn{background:#fff;border-color:#bbb;color:#111}
+  }
+</style>
+</head>
+<body>
+<div class="faixa"></div>
+<div class="topo">
+  <div>
+    <div class="marca">Luduranoficiall · Sênior Master</div>
+    <h1>Rastreador de <span>Hábitos</span></h1>
+  </div>
+  <a class="voltar" href="https://www.luduranoficiall.com/produtos">Voltar para os produtos</a>
+</div>
+<main>
+  <section class="cartoes">
+    <div class="cartao"><div class="rotulo">Hábitos ativos</div><div class="valor branco" id="stat-habitos">0</div></div>
+    <div class="cartao"><div class="rotulo">Concluídos hoje</div><div class="valor" id="stat-hoje">0 de 0</div></div>
+    <div class="cartao"><div class="rotulo">Melhor sequência</div><div class="valor" id="stat-sequencia">0 dias</div></div>
+    <div class="cartao"><div class="rotulo">Marcações no total</div><div class="valor branco" id="stat-total">0</div></div>
+  </section>
+
+  <div class="acoes-topo">
+    <button class="btn-imprimir" id="btn-imprimir">Imprimir ou salvar em PDF</button>
+  </div>
+
+  <section class="painel" id="painel-form">
+    <h2>Novo hábito</h2>
+    <form id="form-habito">
+      <div class="linha">
+        <div style="flex:1;min-width:210px">
+          <label for="campo-habito">Nome do hábito</label>
+          <input id="campo-habito" type="text" placeholder="Ex.: Ler 20 minutos" required maxlength="60" style="width:100%">
+        </div>
+        <div>
+          <label>Cor do hábito</label>
+          <div class="cores" id="cores"></div>
+        </div>
+        <button class="btn-principal" type="submit">Adicionar hábito</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="painel">
+    <div class="abas">
+      <button id="aba-semana" class="ativa">Visão semanal</button>
+      <button id="aba-mes">Visão mensal</button>
+    </div>
+    <div class="periodo-nav">
+      <button id="periodo-anterior" aria-label="Período anterior">&lsaquo;</button>
+      <div class="periodo-nome" id="periodo-nome"></div>
+      <button id="periodo-seguinte" aria-label="Período seguinte">&rsaquo;</button>
+    </div>
+    <div id="area-semana" class="semana-wrap"></div>
+    <div id="area-mes" style="display:none"></div>
+  </section>
+
+  <section class="painel">
+    <h2>Desempenho de cada hábito</h2>
+    <div id="lista-stats"></div>
+  </section>
+</main>
+<footer>
+  <strong>Luduranoficiall</strong> · Rastreador de Hábitos · Seus dados ficam salvos apenas neste aparelho, no seu navegador.
+</footer>
+<script>
+  var CHAVE = "luduran_rastreador_habitos_v1";
+  var CORES = ["#d4af37", "#7fb069", "#5b8e7d", "#c1666b", "#7d8597", "#b08968", "#e8c96a", "#4f772d"];
+  var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  var DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+
+  var habitos = carregar();
+  var corAtual = CORES[0];
+  var visao = "semana";
+  var deslocSemana = 0;
+  var hojeRef = new Date(); hojeRef.setHours(0, 0, 0, 0);
+  var mesVisaoAno = hojeRef.getFullYear();
+  var mesVisaoMes = hojeRef.getMonth();
+
+  function carregar() {
+    try {
+      var bruto = localStorage.getItem(CHAVE);
+      if (!bruto) { return []; }
+      var lista = JSON.parse(bruto);
+      return Array.isArray(lista) ? lista : [];
+    } catch (e) { return []; }
+  }
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(habitos)); } catch (e) {}
+  }
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+  function chaveData(d) {
+    return d.getFullYear() + "-" + dois(d.getMonth() + 1) + "-" + dois(d.getDate());
+  }
+  function somarDias(d, n) {
+    var nova = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    nova.setHours(0, 0, 0, 0);
+    return nova;
+  }
+  function segundaDaSemana(d) {
+    var dia = d.getDay();
+    var recuo = dia === 0 ? 6 : dia - 1;
+    return somarDias(d, -recuo);
+  }
+  function feito(habito, dataChave) {
+    return habito.registros && habito.registros[dataChave] === true;
+  }
+  function alternar(habitoId, dataChave) {
+    habitos.forEach(function (h) {
+      if (h.id === habitoId) {
+        if (!h.registros) { h.registros = {}; }
+        if (h.registros[dataChave]) { delete h.registros[dataChave]; }
+        else { h.registros[dataChave] = true; }
+      }
+    });
+    salvar(); renderizar();
+  }
+  function excluirHabito(habitoId) {
+    habitos = habitos.filter(function (h) { return h.id !== habitoId; });
+    salvar(); renderizar();
+  }
+  function sequenciaAtual(habito) {
+    var seq = 0;
+    var cursor = new Date(hojeRef.getTime());
+    if (!feito(habito, chaveData(cursor))) { cursor = somarDias(cursor, -1); }
+    while (feito(habito, chaveData(cursor))) {
+      seq++;
+      cursor = somarDias(cursor, -1);
+    }
+    return seq;
+  }
+  function melhorSequencia(habito) {
+    if (!habito.registros) { return 0; }
+    var dias = Object.keys(habito.registros).sort();
+    var melhor = 0, atual = 0, anterior = null;
+    dias.forEach(function (chave) {
+      if (anterior) {
+        var partes = chave.split("-");
+        var esperada = chaveData(somarDias(new Date(Number(anterior[0]), Number(anterior[1]) - 1, Number(anterior[2])), 1));
+        atual = (chave === esperada) ? atual + 1 : 1;
+      } else { atual = 1; }
+      if (atual > melhor) { melhor = atual; }
+      anterior = chave.split("-");
+    });
+    return melhor;
+  }
+  function totalMarcacoes(habito) {
+    return habito.registros ? Object.keys(habito.registros).length : 0;
+  }
+
+  // Paleta de cores
+  var areaCores = document.getElementById("cores");
+  CORES.forEach(function (cor, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "cor" + (i === 0 ? " selecionada" : "");
+    b.style.background = cor;
+    b.title = "Cor do hábito";
+    b.addEventListener("click", function () {
+      corAtual = cor;
+      var todos = areaCores.querySelectorAll(".cor");
+      todos.forEach(function (el) { el.classList.remove("selecionada"); });
+      b.classList.add("selecionada");
+    });
+    areaCores.appendChild(b);
+  });
+
+  document.getElementById("form-habito").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var nome = document.getElementById("campo-habito").value.trim();
+    if (!nome) { return; }
+    habitos.push({
+      id: Date.now() + "" + Math.floor(Math.random() * 1000),
+      nome: nome,
+      cor: corAtual,
+      registros: {}
+    });
+    salvar();
+    document.getElementById("campo-habito").value = "";
+    renderizar();
+  });
+
+  document.getElementById("aba-semana").addEventListener("click", function () { visao = "semana"; renderizar(); });
+  document.getElementById("aba-mes").addEventListener("click", function () { visao = "mes"; renderizar(); });
+  document.getElementById("periodo-anterior").addEventListener("click", function () {
+    if (visao === "semana") { deslocSemana--; }
+    else { mesVisaoMes--; if (mesVisaoMes < 0) { mesVisaoMes = 11; mesVisaoAno--; } }
+    renderizar();
+  });
+  document.getElementById("periodo-seguinte").addEventListener("click", function () {
+    if (visao === "semana") { deslocSemana++; }
+    else { mesVisaoMes++; if (mesVisaoMes > 11) { mesVisaoMes = 0; mesVisaoAno++; } }
+    renderizar();
+  });
+  document.getElementById("btn-imprimir").addEventListener("click", function () { window.print(); });
+
+  function renderizar() {
+    // Estatísticas do topo
+    var chaveHoje = chaveData(hojeRef);
+    var feitosHoje = habitos.filter(function (h) { return feito(h, chaveHoje); }).length;
+    var melhor = 0, total = 0;
+    habitos.forEach(function (h) {
+      var m = melhorSequencia(h);
+      if (m > melhor) { melhor = m; }
+      total += totalMarcacoes(h);
+    });
+    document.getElementById("stat-habitos").textContent = habitos.length;
+    document.getElementById("stat-hoje").textContent = feitosHoje + " de " + habitos.length;
+    document.getElementById("stat-sequencia").textContent = melhor + (melhor === 1 ? " dia" : " dias");
+    document.getElementById("stat-total").textContent = total;
+
+    document.getElementById("aba-semana").className = visao === "semana" ? "ativa" : "";
+    document.getElementById("aba-mes").className = visao === "mes" ? "ativa" : "";
+    document.getElementById("area-semana").style.display = visao === "semana" ? "block" : "none";
+    document.getElementById("area-mes").style.display = visao === "mes" ? "block" : "none";
+
+    if (visao === "semana") { renderSemana(); } else { renderMes(); }
+    renderStats();
+  }
+
+  function renderSemana() {
+    var inicio = somarDias(segundaDaSemana(hojeRef), deslocSemana * 7);
+    var fim = somarDias(inicio, 6);
+    document.getElementById("periodo-nome").textContent =
+      inicio.getDate() + " de " + MESES[inicio.getMonth()] + " a " + fim.getDate() + " de " + MESES[fim.getMonth()];
+    var area = document.getElementById("area-semana");
+    area.innerHTML = "";
+    if (habitos.length === 0) {
+      area.innerHTML = '<p class="vazio">Nenhum hábito criado por enquanto. Adicione o primeiro hábito no painel acima.</p>';
+      return;
+    }
+    var tabela = document.createElement("table");
+    tabela.className = "semana";
+    var cab = document.createElement("tr");
+    var thVazio = document.createElement("th"); thVazio.textContent = "Hábito";
+    thVazio.style.textAlign = "left";
+    cab.appendChild(thVazio);
+    var dias = [];
+    for (var i = 0; i < 7; i++) {
+      var d = somarDias(inicio, i);
+      dias.push(d);
+      var th = document.createElement("th");
+      if (chaveData(d) === chaveData(hojeRef)) { th.className = "hoje"; }
+      th.textContent = DIAS_SEMANA[i] + " " + d.getDate();
+      cab.appendChild(th);
+    }
+    var thAcao = document.createElement("th"); cab.appendChild(thAcao);
+    tabela.appendChild(cab);
+
+    habitos.forEach(function (h) {
+      var tr = document.createElement("tr");
+      var tdNome = document.createElement("td");
+      tdNome.className = "nome-habito";
+      var bolinha = document.createElement("span");
+      bolinha.className = "bolinha"; bolinha.style.background = h.cor || "#d4af37";
+      tdNome.appendChild(bolinha);
+      tdNome.appendChild(document.createTextNode(h.nome));
+      tr.appendChild(tdNome);
+      dias.forEach(function (d) {
+        var td = document.createElement("td");
+        var chave = chaveData(d);
+        var btn = document.createElement("button");
+        btn.className = "dia-btn";
+        var futuro = d.getTime() > hojeRef.getTime();
+        if (feito(h, chave)) {
+          btn.classList.add("feito");
+          btn.style.background = h.cor || "#d4af37";
+          btn.textContent = "✓";
+        } else {
+          btn.textContent = "·";
+        }
+        if (chave === chaveData(hojeRef)) { btn.classList.add("hoje"); }
+        if (futuro) { btn.classList.add("futuro"); btn.disabled = true; }
+        btn.title = h.nome + " em " + d.getDate() + "/" + (d.getMonth() + 1);
+        btn.addEventListener("click", function () { alternar(h.id, chave); });
+        td.appendChild(btn);
+        tr.appendChild(td);
+      });
+      var tdAcao = document.createElement("td");
+      var btnX = document.createElement("button");
+      btnX.className = "excluir"; btnX.textContent = "×"; btnX.title = "Excluir hábito";
+      btnX.addEventListener("click", function () { excluirHabito(h.id); });
+      tdAcao.appendChild(btnX);
+      tr.appendChild(tdAcao);
+      tabela.appendChild(tr);
+    });
+    area.appendChild(tabela);
+  }
+
+  function renderMes() {
+    document.getElementById("periodo-nome").textContent = MESES[mesVisaoMes] + " de " + mesVisaoAno;
+    var area = document.getElementById("area-mes");
+    area.innerHTML = "";
+    var grade = document.createElement("div");
+    grade.className = "mes-grade";
+    DIAS_SEMANA.forEach(function (nome) {
+      var cab = document.createElement("div");
+      cab.className = "mes-cab"; cab.textContent = nome;
+      grade.appendChild(cab);
+    });
+    var primeiro = new Date(mesVisaoAno, mesVisaoMes, 1);
+    var inicioGrade = segundaDaSemana(primeiro);
+    for (var i = 0; i < 42; i++) {
+      var d = somarDias(inicioGrade, i);
+      var celula = document.createElement("div");
+      celula.className = "mes-dia";
+      if (d.getMonth() !== mesVisaoMes) { celula.classList.add("fora"); }
+      if (chaveData(d) === chaveData(hojeRef)) { celula.classList.add("hoje"); }
+      var feitos = habitos.filter(function (h) { return feito(h, chaveData(d)); }).length;
+      var totalH = habitos.length;
+      var dnum = document.createElement("div");
+      dnum.className = "dnum"; dnum.textContent = d.getDate();
+      celula.appendChild(dnum);
+      if (totalH > 0) {
+        var dcont = document.createElement("div");
+        dcont.className = "dcont";
+        dcont.textContent = feitos + " de " + totalH + " hábitos";
+        celula.appendChild(dcont);
+        if (feitos > 0) {
+          var intensidade = 0.12 + (feitos / totalH) * 0.33;
+          celula.style.background = "rgba(212, 175, 55, " + intensidade.toFixed(2) + ")";
+        }
+      }
+      grade.appendChild(celula);
+    }
+    area.appendChild(grade);
+  }
+
+  function renderStats() {
+    var lista = document.getElementById("lista-stats");
+    lista.innerHTML = "";
+    if (habitos.length === 0) {
+      lista.innerHTML = '<p class="vazio">Sem hábitos por enquanto. Quando você criar os primeiros, o desempenho de cada um aparece aqui.</p>';
+      return;
+    }
+    var prefixoMes = mesVisaoAno + "-" + dois(mesVisaoMes + 1);
+    var diasNoMes = new Date(mesVisaoAno, mesVisaoMes + 1, 0).getDate();
+    habitos.forEach(function (h) {
+      var noMes = 0;
+      if (h.registros) {
+        Object.keys(h.registros).forEach(function (chave) {
+          if (chave.indexOf(prefixoMes) === 0) { noMes++; }
+        });
+      }
+      var pct = diasNoMes > 0 ? Math.round((noMes / diasNoMes) * 100) : 0;
+      var linha = document.createElement("div");
+      linha.className = "stats-habito";
+      var nome = document.createElement("span");
+      nome.className = "nome"; nome.textContent = h.nome;
+      var nums = document.createElement("span");
+      nums.className = "nums";
+      nums.innerHTML = "No mês exibido: <strong>" + noMes + " dias (" + pct + "%)</strong> · " +
+        "Sequência atual: <strong>" + sequenciaAtual(h) + " dias</strong> · " +
+        "Melhor sequência: <strong>" + melhorSequencia(h) + " dias</strong> · " +
+        "Total: <strong>" + totalMarcacoes(h) + " marcações</strong>";
+      linha.appendChild(nome);
+      linha.appendChild(nums);
+      lista.appendChild(linha);
+    });
+  }
+
+  renderizar();
+</script>
+</body>
+</html>
